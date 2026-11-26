@@ -29,6 +29,7 @@ import ExpandLessIcon from "@mui/icons-material/ExpandLess";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import FilterAltOffIcon from "@mui/icons-material/FilterAltOff";
+import FileDownloadIcon from "@mui/icons-material/FileDownload";
 import { Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { hoaDonApi } from "../lib/api";
 import { useAuth } from "../store/useAuth";
@@ -101,6 +102,7 @@ export default function HoaDonRevenueDashboardPage() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const [expandedTypes, setExpandedTypes] = useState(new Set());
+    const [exporting, setExporting] = useState(false);
     const requestIdRef = useRef(0);
 
     const load = useCallback(async () => {
@@ -218,6 +220,25 @@ export default function HoaDonRevenueDashboardPage() {
 
     const hasData = Number(dashboard.summary?.invoiceCount || 0) > 0;
 
+    const exportExcel = async () => {
+        setExporting(true);
+        try {
+            const { exportRevenueDashboardExcel } = await import("../utils/hoa-don-dashboard-excel");
+            await exportRevenueDashboardExcel({
+                dashboard,
+                filters,
+                typeRows,
+                departmentChartData,
+                customerRows,
+                revenueTypeLabel,
+            });
+        } catch (exportError) {
+            setError(exportError?.message || "Không thể xuất file Excel dashboard.");
+        } finally {
+            setExporting(false);
+        }
+    };
+
     return (
         <Box sx={{ display: "flex", flexDirection: "column", gap: 2.25, minWidth: 0 }}>
             <Stack direction={{ xs: "column", sm: "row" }} justifyContent="space-between" alignItems={{ xs: "stretch", sm: "center" }} spacing={1.5}>
@@ -226,7 +247,12 @@ export default function HoaDonRevenueDashboardPage() {
                     <Typography variant="h5" fontWeight={750}>Dashboard doanh thu hóa đơn</Typography>
                     <Typography color="text.secondary" sx={{ mt: 0.5 }}>Chỉ tổng hợp hóa đơn đã xuất theo ngày hóa đơn.</Typography>
                 </Box>
-                <Button startIcon={<RefreshIcon />} variant="outlined" onClick={load} disabled={loading}>Tải lại</Button>
+                <Stack direction="row" spacing={1}>
+                    <Button startIcon={<FileDownloadIcon />} variant="outlined" onClick={exportExcel} disabled={!hasData || loading || exporting}>
+                        {exporting ? "Đang xuất..." : "Xuất Excel"}
+                    </Button>
+                    <Button startIcon={<RefreshIcon />} variant="outlined" onClick={load} disabled={loading || exporting}>Tải lại</Button>
+                </Stack>
             </Stack>
 
             <Paper variant="outlined" sx={{ p: 2, borderRadius: 3 }}>
