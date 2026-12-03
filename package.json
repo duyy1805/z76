@@ -19,6 +19,8 @@
     "@mui/x-date-pickers": "^8.16.0",
     "axios": "^1.12.2",
     "dayjs": "^1.11.18",
+    "exceljs": "^4.4.0",
+    "jszip": "^3.10.2",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
     "react-number-format": "^5.4.4",

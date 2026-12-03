@@ -31,6 +31,7 @@ import {
     invoiceToForm,
     normalizeInvoicePayload,
     canEditInvoiceAllInfo,
+    currentLocalDateKey,
 } from "../utils/hoa-don";
 import { invoiceReturnLabel, safeInvoiceReturnTo, withInvoiceReturnTo } from "../utils/hoa-don-navigation";
 
@@ -52,6 +53,7 @@ function NumericTextField({ value, onChange, inputProps, ...props }) {
 function cloneDefaultForm() {
     return {
         ...DEFAULT_INVOICE_FORM,
+        ngayHoaDon: currentLocalDateKey(),
         chiTiet: DEFAULT_INVOICE_FORM.chiTiet.map((line) => ({ ...line })),
         quocPhong: { ...DEFAULT_INVOICE_FORM.quocPhong, chiTiet: [] },
     };

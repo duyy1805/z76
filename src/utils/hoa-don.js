@@ -47,6 +47,12 @@ export function invoiceDateTimeKey(value) {
     return parts ? `${parts.year}-${parts.month}-${parts.day}` : "";
 }
 
+export function currentLocalDateKey() {
+    const date = new Date();
+    const timezoneOffsetMs = date.getTimezoneOffset() * 60_000;
+    return new Date(date.getTime() - timezoneOffsetMs).toISOString().slice(0, 10);
+}
+
 export const INVOICE_STATUS_LABELS = {
     KhoiTao: "Nháp",
     TraLai_HoaDon: "Trả lại",
@@ -145,7 +151,7 @@ export const DEFAULT_INVOICE_FORM = {
     khongCoMaSoThue: false,
     diaChiId: null,
     lienHeId: null,
-    ngayHoaDon: new Date().toISOString().slice(0, 10),
+    ngayHoaDon: currentLocalDateKey(),
     hanThanhToan: "",
     hinhThucThanhToan: "",
     maLoaiTien: "VND",
@@ -403,7 +409,11 @@ function zeroToBlank(value) {
 }
 
 export function invoiceToForm(detail) {
-    if (!detail) return { ...DEFAULT_INVOICE_FORM, chiTiet: [emptyInvoiceLine(1)] };
+    if (!detail) return {
+        ...DEFAULT_INVOICE_FORM,
+        ngayHoaDon: currentLocalDateKey(),
+        chiTiet: [emptyInvoiceLine(1)],
+    };
     const chiTiet = (detail.chiTiet || []).map((line, index) => {
         const qp = (detail.quocPhongChiTiet || []).find((item) => Number(item.ChiTietId) === Number(line.ChiTietId)) || {};
         return {
