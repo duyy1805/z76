@@ -159,7 +159,7 @@ export default function Login() {
             const data = await verifyLoginOtp({
                 challengeId: otpChallenge.challengeId,
                 otp,
-                trustDevice: otpChallenge.deliveryChannel === "telegram" ? false : trustDevice,
+                trustDevice,
             });
             await completeAuthentication(data);
         } catch (exception) {
@@ -422,7 +422,7 @@ export default function Login() {
                                         ? `Mã hết hạn sau ${Math.floor(expiresSeconds / 60)}:${String(expiresSeconds % 60).padStart(2, "0")}`
                                         : "Mã OTP đã hết hạn. Hãy gửi lại mã mới."}
                                 </Typography>
-                                {otpChallenge.deliveryChannel !== "telegram" && <FormControlLabel
+                                <FormControlLabel
                                     sx={{ alignSelf: "flex-start", mt: -0.5 }}
                                     control={
                                         <Checkbox
@@ -431,7 +431,7 @@ export default function Login() {
                                         />
                                     }
                                     label={<Typography variant="body2">Tin cậy thiết bị này trong 7 ngày</Typography>}
-                                />}
+                                />
                                 <Stack direction="row" justifyContent="space-between" alignItems="center">
                                     <Button type="button" variant="text" onClick={resetOtp} disabled={loading}>
                                         Quay lại

@@ -117,7 +117,7 @@ export default function HoaDonRevenueDashboardPage() {
                 dateFrom: filters.dateFrom,
                 dateTo: filters.dateTo,
                 revenueTypes: filters.revenueTypes.map((item) => item.value),
-                invoiceTypes: filters.invoiceTypes.map((item) => item.value),
+                invoiceTypes: filters.invoiceTypes.flatMap((item) => item.value === "TrongNuoc" ? ["TrongNuoc", "QuocPhong"] : [item.value]),
                 departmentIds: filters.departments.map((item) => item.id),
             });
             if (requestId === requestIdRef.current) setDashboard({ ...emptyDashboard, ...result });
@@ -162,10 +162,15 @@ export default function HoaDonRevenueDashboardPage() {
             .map((item) => ({ value: item.value, label: revenueTypeLabel(item.value) }))
             .sort((left, right) => (order.get(left.value) ?? 999) - (order.get(right.value) ?? 999));
     }, [dashboard.filterOptions?.revenueTypes]);
-    const invoiceTypeOptions = useMemo(
-        () => dashboard.filterOptions?.invoiceTypes || [],
-        [dashboard.filterOptions?.invoiceTypes],
-    );
+    const invoiceTypeOptions = useMemo(() => {
+        const options = dashboard.filterOptions?.invoiceTypes || [];
+        const domestic = options.find((item) => item.value === "TrongNuoc");
+        const hasDefense = options.some((item) => item.value === "QuocPhong");
+        return [
+            ...(!domestic && hasDefense ? [{ value: "TrongNuoc", label: "Hóa đơn trong nước" }] : []),
+            ...options,
+        ];
+    }, [dashboard.filterOptions?.invoiceTypes]);
     const departmentOptions = useMemo(
         () => [...(dashboard.filterOptions?.departments || [])].sort((left, right) => left.label.localeCompare(right.label, "vi")),
         [dashboard.filterOptions?.departments],
