@@ -10,6 +10,7 @@ import HoaDonDetailPage from "./pages/HoaDonDetailPage";
 import HoaDonImportGroupDetailPage from "./pages/HoaDonImportGroupDetailPage";
 import HoaDonRevenueDashboardPage from "./pages/HoaDonRevenueDashboardPage";
 
+import DnttPage from "./pages/DnttPage";
 import Login from "./pages/Login";
 
 import { useAuth } from "./store/useAuth";
@@ -58,6 +59,7 @@ export default function App() {
         <Route path="/hoa-don-dien-tu/nhom-import/:id" element={<HoaDonImportGroupDetailPage />} />
         <Route path="/hoa-don-dien-tu/:id" element={<HoaDonDetailPage />} />
         <Route path="/hoa-don-dien-tu/:id/edit" element={<HoaDonFormPage />} />
+        <Route path="/de-nghi-thanh-toan/*" element={<DnttPage />} />
         <Route path="/admin" element={<AdminSuppliers />} />
       </Route>
 

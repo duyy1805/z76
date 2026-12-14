@@ -4,6 +4,7 @@ import axios from "axios";
 
 const BASE = import.meta.env.VITE_API_BASE || "https://nodeapi.z76.vn/sosec";
 const HD_BASE = import.meta.env.VITE_HD_API_BASE || BASE.replace(/\/sosec\/?$/, "/hoadondientu");
+const DNTT_BASE = import.meta.env.VITE_DNTT_API_BASE || BASE.replace(/\/sosec\/?$/, "/de-nghi-thanh-toan");
 const AUTH_BASE = import.meta.env.VITE_AUTH_BASE || BASE.replace(/\/sosec\/?$/, "/auth");
 console.log("API_BASE:", BASE);
 console.log("HD_API_BASE:", HD_BASE);
@@ -15,6 +16,8 @@ const httpHd = axios.create({
     baseURL: HD_BASE,
     timeout: 30000,
 });
+
+const httpDntt = axios.create({ baseURL: DNTT_BASE, timeout: 60000 });
 
 // Tạo instance RIÊNG cho auth để tránh bị ảnh hưởng bởi interceptor/transform của http
 const httpAuth = axios.create({
@@ -40,6 +43,7 @@ function handleUnauthorized(error) {
 
 http.interceptors.response.use((response) => response, handleUnauthorized);
 httpHd.interceptors.response.use((response) => response, handleUnauthorized);
+httpDntt.interceptors.response.use((response) => response, handleUnauthorized);
 
 export function setUnauthorizedHandler(handler) {
     unauthorizedHandler = typeof handler === "function" ? handler : null;
@@ -519,7 +523,7 @@ export const hoaDonApi = {
 
 // Nếu muốn tự động gắn token vào http:
 export function attachAuthToken(token) {
-    for (const client of [http, httpHd, httpAuth]) {
+    for (const client of [http, httpHd, httpDntt, httpAuth]) {
         if (token) {
             client.defaults.headers.common.Authorization = `Bearer ${token}`;
         } else {
@@ -527,4 +531,12 @@ export function attachAuthToken(token) {
         }
     }
     if (token) unauthorizedNotified = false;
+}
+
+export async function dnttRequest(path, { method = "get", data, params, signal, token, binary = false } = {}) {
+    const response = await httpDntt.request({
+        url: path, method, data, params, signal, headers: token ? { Authorization: "Bearer " + token } : undefined,
+        responseType: binary ? "arraybuffer" : "json",
+    });
+    return response.data;
 }

@@ -29,6 +29,7 @@ import DashboardIcon from "@mui/icons-material/Dashboard";
 import LibraryBooksIcon from "@mui/icons-material/LibraryBooks";
 import AdminPanelSettingsIcon from "@mui/icons-material/AdminPanelSettings";
 import ReceiptLongIcon from "@mui/icons-material/ReceiptLong";
+import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
 import AssessmentIcon from "@mui/icons-material/Assessment";
 import { useAuth } from "../../store/useAuth";
 
@@ -45,6 +46,7 @@ export default function Shell({ children }) {
     const drawerCollapsed = !isMobile && collapsed;
     const drawerWidth = drawerCollapsed ? MINI_WIDTH : OPEN_WIDTH;
     const isInvoiceModule = location.pathname.startsWith("/hoa-don-dien-tu");
+    const isPaymentModule = location.pathname.startsWith("/de-nghi-thanh-toan");
     const roleCode = (contextRole || user?.roleCode || user?.role || "").toString();
     const canSeeAdmin = ["GD", "Admin"].includes(roleCode);
 
@@ -54,6 +56,7 @@ export default function Shell({ children }) {
             { text: "Phiếu séc VND", shortText: "VND", icon: <LibraryBooksIcon />, path: "/phieu-vnd" },
             { text: "Phiếu séc ngoại tệ", shortText: "Ngoại tệ", icon: <LibraryBooksIcon />, path: "/phieu-ngoai-te" },
             { text: "Hóa đơn điện tử", shortText: "HĐĐT", icon: <ReceiptLongIcon />, path: "/hoa-don-dien-tu" },
+            { text: "Đề nghị thanh toán", shortText: "ĐNTT", icon: <PaymentsOutlinedIcon />, path: "/de-nghi-thanh-toan" },
             { text: "Dashboard hóa đơn", shortText: "Doanh thu", icon: <AssessmentIcon />, path: "/hoa-don-dien-tu/dashboard" },
         ];
         if (canSeeAdmin) {
@@ -66,7 +69,7 @@ export default function Shell({ children }) {
         ? location.pathname
         : location.pathname.startsWith("/hoa-don-dien-tu")
             ? "/hoa-don-dien-tu"
-            : false;
+            : isPaymentModule ? "/de-nghi-thanh-toan" : false;
     const fullName = user?.fullName || user?.name || "Người dùng";
     const initials = fullName
         .trim()
@@ -115,7 +118,7 @@ export default function Shell({ children }) {
 
             <List sx={{ flex: 1, px: 1.25, py: 2 }}>
                 {menuItems.map((item) => {
-                    const selected = location.pathname === item.path || (
+                    const selected = location.pathname === item.path || (isPaymentModule && item.path === "/de-nghi-thanh-toan") || (
                         item.path === "/hoa-don-dien-tu"
                         && location.pathname.startsWith("/hoa-don-dien-tu")
                         && location.pathname !== "/hoa-don-dien-tu/dashboard"
@@ -194,10 +197,10 @@ export default function Shell({ children }) {
                 <Toolbar sx={{ gap: 1, minWidth: 0, minHeight: "64px !important", px: { xs: 2, md: 3 } }}>
                     <Box sx={{ flexGrow: 1, minWidth: 0 }}>
                         <Typography noWrap sx={{ fontWeight: 800, fontSize: { xs: "1rem", sm: "1.1rem" } }}>
-                            {location.pathname.startsWith("/hoa-don-dien-tu") ? "Quản lý hóa đơn điện tử" : "Quản lý phiếu séc"}
+                            {isPaymentModule ? "Đăng ký đề nghị thanh toán" : isInvoiceModule ? "Quản lý hóa đơn điện tử" : "Quản lý phiếu séc"}
                         </Typography>
                         <Typography variant="caption" color="text.secondary" sx={{ display: { xs: "none", sm: "block" } }}>
-                            {location.pathname.startsWith("/hoa-don-dien-tu") ? "Đăng ký, phê duyệt và theo dõi hồ sơ hóa đơn" : "Theo dõi, phê duyệt và quản lý lệnh chi"}
+                            {isPaymentModule ? null : isInvoiceModule ? "Đăng ký, phê duyệt và theo dõi hồ sơ hóa đơn" : "Theo dõi, phê duyệt và quản lý lệnh chi"}
                         </Typography>
                     </Box>
 
